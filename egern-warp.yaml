@@ -1,0 +1,95 @@
+# Egern Profile - Cloudflare WARP (WireGuard)
+# 由 MASQUE-To-Clash-H3.yaml 转换而来
+# 注意：Egern 不支持 masque 协议，此处使用同一 WARP 账户的 WireGuard(UDP) 版本，
+#       已在本机实测可通（出口 IP 走 WARP，colo=SJC）。
+
+proxies:
+  - wireguard:
+      name: WARP-US-1
+      server: 162.159.192.1
+      port: 2408
+      private_key: "0MGqyXoyHUgn5BlV1yBLSQ3Wjpg53m6xcPN1NiYdsVM="
+      peer_public_key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+      local_ipv4: "172.16.0.2/32"
+      local_ipv6: "2606:4700:110:8467:f91e:158:6945:e7bb/128"
+      mtu: 1280
+      keepalive: 25
+
+  - wireguard:
+      name: WARP-US-2
+      server: 162.159.192.2
+      port: 2408
+      private_key: "0MGqyXoyHUgn5BlV1yBLSQ3Wjpg53m6xcPN1NiYdsVM="
+      peer_public_key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+      local_ipv4: "172.16.0.2/32"
+      local_ipv6: "2606:4700:110:8467:f91e:158:6945:e7bb/128"
+      mtu: 1280
+      keepalive: 25
+
+  - wireguard:
+      name: WARP-US-3
+      server: 188.114.96.1
+      port: 2408
+      private_key: "0MGqyXoyHUgn5BlV1yBLSQ3Wjpg53m6xcPN1NiYdsVM="
+      peer_public_key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+      local_ipv4: "172.16.0.2/32"
+      local_ipv6: "2606:4700:110:8467:f91e:158:6945:e7bb/128"
+      mtu: 1280
+      keepalive: 25
+
+policy_groups:
+  - select:
+      name: PROXY
+      policies:
+        - 自动选择
+        - 故障转移
+        - WARP-US-1
+        - WARP-US-2
+        - WARP-US-3
+
+  - auto_test:
+      name: 自动选择
+      policies:
+        - WARP-US-1
+        - WARP-US-2
+        - WARP-US-3
+      interval: 300
+      tolerance: 50
+      timeout: 5
+
+  - fallback:
+      name: 故障转移
+      policies:
+        - WARP-US-1
+        - WARP-US-2
+        - WARP-US-3
+      interval: 300
+      timeout: 5
+
+rules:
+  - ip_cidr:
+      match: 192.168.0.0/16
+      policy: DIRECT
+  - ip_cidr:
+      match: 10.0.0.0/8
+      policy: DIRECT
+  - ip_cidr:
+      match: 172.16.0.0/12
+      policy: DIRECT
+  - ip_cidr:
+      match: 127.0.0.0/8
+      policy: DIRECT
+  - ip_cidr6:
+      match: "fc00::/7"
+      policy: DIRECT
+  - ip_cidr6:
+      match: "fe80::/10"
+      policy: DIRECT
+
+  - geoip:
+      match: CN
+      policy: DIRECT
+      no_resolve: true
+
+  - default:
+      policy: PROXY
